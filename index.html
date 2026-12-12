@@ -2268,6 +2268,13 @@ textarea { min-height: 88px; resize: vertical; }
     #formSheet .count-opt .tick { width: 16px; height: 16px; visibility: hidden; }
     #formSheet .count-opt[aria-selected="true"] .tick { visibility: visible; }
     #formSheet .count-opt.count-clear { color: var(--muted); font-size: 13px; }
+
+    /* optional-period-board: 時段 / 板類 as single-button dropdowns (same as 人數) */
+    #formSheet .field.field-pill-dd { align-self: end; }
+    #formSheet .pill-dd-wrap { width: 100%; }
+    #formSheet .pill-dd-wrap .count-dd .v { min-width: 0; }
+    #formSheet .pill-menu { left: 0; right: 0; width: auto; }
+    .date-strip.no-tags { justify-content: center; gap: 2px; }
 </style>
 </head>
 <body>
@@ -2343,28 +2350,42 @@ textarea { min-height: 88px; resize: vertical; }
       </div>
       <div class="form-row resort-period">
         <div class="field">
-          <label for="formResortSelect">雪場</label>
+          <label for="formResortSelect">雪場（選填）</label>
           <select id="formResortSelect" aria-label="雪場"></select>
           <input id="formResortCustom" type="text" maxlength="40" autocomplete="off" placeholder="請輸入雪場名稱" hidden>
           <input type="hidden" id="formResort">
           <div class="err"></div>
         </div>
-        <div class="field" id="formPeriodField">
-          <label>時段</label>
-          <div class="seg" id="formPeriod">
-            <button type="button" data-seg="period" data-value="half" aria-pressed="false">半天</button>
-            <button type="button" data-seg="period" data-value="full" aria-pressed="true">全天</button>
+        <div class="field field-count-dd field-pill-dd">
+          <span class="sr-only" id="periodLabel">時段（選填）</span>
+          <div class="count-dd-wrap pill-dd-wrap">
+            <button type="button" class="count-dd" id="formPeriodBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="periodLabel">
+              <span class="k">時段</span><span class="v empty" id="periodValue"></span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.2 1.3L6 6.1l4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="count-menu pill-menu" id="periodMenu" role="listbox" aria-labelledby="periodLabel" hidden>
+              <button type="button" class="count-opt" role="option" data-dd="period" data-value="full" aria-selected="false"><span>全天</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="count-opt" role="option" data-dd="period" data-value="half" aria-selected="false"><span>半天</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="count-opt count-clear" role="option" data-dd="period" data-value="" aria-selected="false"><span>不填</span></button>
+            </div>
           </div>
+          <input type="hidden" id="formPeriod" value="">
           <div class="err"></div>
         </div>
       </div>
       <div class="form-row board-level">
-        <div class="field">
-          <label>板類</label>
-          <div class="seg" id="formBoard">
-            <button type="button" data-seg="board" data-value="snowboard" aria-pressed="true">單板</button>
-            <button type="button" data-seg="board" data-value="ski" aria-pressed="false">雙板</button>
+        <div class="field field-count-dd field-pill-dd">
+          <span class="sr-only" id="boardLabel">板類（選填）</span>
+          <div class="count-dd-wrap pill-dd-wrap">
+            <button type="button" class="count-dd" id="formBoardBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="boardLabel">
+              <span class="k">板類</span><span class="v empty" id="boardValue"></span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.2 1.3L6 6.1l4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="count-menu pill-menu" id="boardMenu" role="listbox" aria-labelledby="boardLabel" hidden>
+              <button type="button" class="count-opt" role="option" data-dd="board" data-value="snowboard" aria-selected="false"><span>單板</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="count-opt" role="option" data-dd="board" data-value="ski" aria-selected="false"><span>雙板</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="count-opt count-clear" role="option" data-dd="board" data-value="" aria-selected="false"><span>不填</span></button>
+            </div>
           </div>
+          <input type="hidden" id="formBoard" value="">
           <div class="err"></div>
         </div>
         <div class="field field-level">
@@ -2591,11 +2612,11 @@ textarea { min-height: 88px; resize: vertical; }
     return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
   }
 
-  function daysOf(rec) { return rec.period === "full" ? 1 : 0.5; }
+  function daysOf(rec) { return rec.period === "full" ? 1 : (rec.period === "half" ? 0.5 : 0); }
 
-  function periodLabel(p) { return p === "full" ? "全天" : "半天"; }
+  function periodLabel(p) { return p === "full" ? "全天" : (p === "half" ? "半天" : ""); }
 
-  function boardLabel(b) { return b === "snowboard" ? "單板" : "雙板"; }
+  function boardLabel(b) { return b === "snowboard" ? "單板" : (b === "ski" ? "雙板" : ""); }
 
   function guestLabel(name) { return name && String(name).trim() ? String(name).trim() : "未填名字"; }
 
@@ -2643,10 +2664,7 @@ function normalizeDigits(s) {
   function isValidRecord(r) {
     if (!r || typeof r !== "object") return false;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date || ""))) return false;
-    if (r.period !== "full" && r.period !== "half") return false;
-    if (r.board !== "snowboard" && r.board !== "ski") return false;
     if (!Number.isFinite(Number(r.price)) || Number(r.price) < 0) return false;
-    if (!String(r.resort || "").trim()) return false;
     return true;
   }
 
@@ -2668,10 +2686,10 @@ function normalizeDigits(s) {
     return {
       id: r.id || uid(),
       date: r.date,
-      period: r.period,
+      period: (r.period === "full" || r.period === "half") ? r.period : "",
       price: Math.floor(Number(r.price)),
-      resort: String(r.resort).trim(),
-      board: r.board,
+      resort: r.resort ? String(r.resort).trim() : "",
+      board: (r.board === "snowboard" || r.board === "ski") ? r.board : "",
       guestName: r.guestName ? String(r.guestName).trim() : "",
       headcount: parseHeadcount(r.headcount),
       level: r.level ? String(r.level).trim() : "",
@@ -3099,16 +3117,20 @@ function normalizeDigits(s) {
     var resorts = {};
     list.forEach(function (r) {
       var d = daysOf(r);
-      if (r.period === "full") full += 1; else half += 1;
+      if (r.period === "full") full += 1; else if (r.period === "half") half += 1;
       income += r.price;
       if (r.drove) drove += 1;
-      boards[r.board].days += d;
-      boards[r.board].income += r.price;
-      boards[r.board].count += 1;
-      if (!resorts[r.resort]) resorts[r.resort] = { days: 0, income: 0, count: 0 };
-      resorts[r.resort].days += d;
-      resorts[r.resort].income += r.price;
-      resorts[r.resort].count += 1;
+      if (boards[r.board]) {
+        boards[r.board].days += d;
+        boards[r.board].income += r.price;
+        boards[r.board].count += 1;
+      }
+      if (r.resort) {
+        if (!resorts[r.resort]) resorts[r.resort] = { days: 0, income: 0, count: 0 };
+        resorts[r.resort].days += d;
+        resorts[r.resort].income += r.price;
+        resorts[r.resort].count += 1;
+      }
     });
     return { days: full + half * 0.5, full: full, half: half, income: income, drove: drove, boards: boards, resorts: resorts };
   }
@@ -3117,7 +3139,7 @@ function normalizeDigits(s) {
     var seen = {};
     var extras = [];
     records.forEach(function (r) {
-      if (DEFAULT_RESORTS.indexOf(r.resort) === -1 && !seen[r.resort]) {
+      if (r.resort && DEFAULT_RESORTS.indexOf(r.resort) === -1 && !seen[r.resort]) {
         seen[r.resort] = true;
         extras.push(r.resort);
       }
@@ -3289,7 +3311,7 @@ function normalizeDigits(s) {
         var levelHtml = r.level ? '<div class="meta-line extra-level">' + esc(r.level) + "</div>" : "";
         var guestHtml = (r.guestName || r.level) ? ('<div class="guest-line">' + (r.guestName ? esc(r.guestName) : "") + "</div>") : "";
         var mid = '<div class="info-grid">' +
-          '<div class="resort-line">' + esc(r.resort) + "</div>" +
+          (r.resort ? '<div class="resort-line">' + esc(r.resort) + "</div>" : "") +
           countHtml +
           guestHtml +
           levelHtml +
@@ -3298,13 +3320,13 @@ function normalizeDigits(s) {
         return (
           '<article class="card" data-id="' + esc(r.id) + '">' +
             '<div class="card-row">' +
-              '<button type="button" class="card-main" data-edit="' + esc(r.id) + '" aria-label="編輯 ' + esc(formatDate(r.date)) + " " + esc(r.resort) + '">' +
+              '<button type="button" class="card-main" data-edit="' + esc(r.id) + '" aria-label="編輯 ' + esc(formatDate(r.date)) + (r.resort ? " " + esc(r.resort) : "") + '">' +
                 '<div class="card-info">' +
-                  '<div class="date-strip" aria-label="' + esc(d.label) + '">' +
+                  '<div class="date-strip' + ((r.period || r.board) ? "" : " no-tags") + '" aria-label="' + esc(d.label) + '">' +
                     '<span class="d-day">' + esc(d.day) + "</span>" +
                     '<span class="d-week">（' + esc(d.week) + "）</span>" +
-                    '<span class="badge badge-period badge-' + r.period + '"><span class="chip-label">' + periodLabel(r.period) + "</span></span>" +
-                    '<span class="badge badge-board badge-' + r.board + '"><span class="chip-label">' + boardLabel(r.board) + "</span></span>" +
+                    (r.period ? '<span class="badge badge-period badge-' + r.period + '"><span class="chip-label">' + periodLabel(r.period) + "</span></span>" : "") +
+                    (r.board ? '<span class="badge badge-board badge-' + r.board + '"><span class="chip-label">' + boardLabel(r.board) + "</span></span>" : "") +
                   "</div>" +
                   '<div class="card-details">' +
                     '<div class="price-row"><div class="price">' + formatYen(r.price) + "</div>" + priceTags(r) + "</div>" +
@@ -3392,7 +3414,7 @@ function normalizeDigits(s) {
     var cur = String(selected == null ? $("formResort").value : selected).trim();
     var names = usedResorts();
     var known = cur !== "" && names.indexOf(cur) !== -1;
-    var html = '<option value="">請選擇</option>';
+    var html = '<option value="">未填</option>';
     names.forEach(function (name) {
       html += '<option value="' + esc(name) + '">' + esc(name) + "</option>";
     });
@@ -3510,15 +3532,51 @@ function normalizeDigits(s) {
     return !!el && el.getAttribute("aria-pressed") === "true";
   }
 
+  var DD_DEFS = {
+    period: { btn: "formPeriodBtn", menu: "periodMenu", input: "formPeriod", val: "periodValue", labels: { full: "全天", half: "半天" } },
+    board: { btn: "formBoardBtn", menu: "boardMenu", input: "formBoard", val: "boardValue", labels: { snowboard: "單板", ski: "雙板" } }
+  };
+
   function setSeg(name, value) {
-    document.querySelectorAll('[data-seg="' + name + '"]').forEach(function (btn) {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-value") === value ? "true" : "false");
+    var d = DD_DEFS[name];
+    if (!d) return;
+    var v = d.labels[value] ? value : "";
+    $(d.input).value = v;
+    var el = $(d.val);
+    el.textContent = v ? d.labels[v] : "";
+    el.classList.toggle("empty", !v);
+    $(d.menu).querySelectorAll(".count-opt").forEach(function (opt) {
+      opt.setAttribute("aria-selected", opt.getAttribute("data-value") === v ? "true" : "false");
     });
   }
 
   function getSeg(name) {
-    var el = document.querySelector('[data-seg="' + name + '"][aria-pressed="true"]');
-    return el ? el.getAttribute("data-value") : "";
+    var d = DD_DEFS[name];
+    return d ? $(d.input).value : "";
+  }
+
+  function ddMenuOpen(name) {
+    var m = $(DD_DEFS[name].menu);
+    return !!m && !m.hidden;
+  }
+
+  function openDD(name, open) {
+    Object.keys(DD_DEFS).forEach(function (k) {
+      var d = DD_DEFS[k];
+      var isOpen = open && k === name;
+      $(d.menu).hidden = !isOpen;
+      $(d.btn).setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+    if (open) openHeadcountMenu(false);
+  }
+
+  function anyDDOpen() {
+    return headcountMenuOpen() || ddMenuOpen("period") || ddMenuOpen("board");
+  }
+
+  function closeAllDD() {
+    openDD("", false);
+    openHeadcountMenu(false);
   }
 
   function clearFieldErrors() {
@@ -3541,8 +3599,9 @@ function normalizeDigits(s) {
     pendingPreviews = [];
     $("formTitle").textContent = rec ? "編輯紀錄" : "新增紀錄";
     $("formDate").value = rec ? rec.date : todayISO();
-    setSeg("period", rec ? rec.period : "full");
-    setSeg("board", rec ? rec.board : "snowboard");
+    setSeg("period", rec ? rec.period : "");
+    closeAllDD();
+    setSeg("board", rec ? rec.board : "");
     $("formPrice").value = rec ? String(rec.price) : "";
     $("formResort").value = rec ? rec.resort : "";
     $("formGuest").value = rec && rec.guestName ? rec.guestName : "";
@@ -3585,20 +3644,8 @@ function normalizeDigits(s) {
       showFieldError("formDate", "請選擇日期");
       ok = false;
     }
-    if (period !== "full" && period !== "half") {
-      showFieldError("formPeriod", "請選擇時段");
-      ok = false;
-    }
     if (price === null) {
       showFieldError("formPrice", "請輸入日圓整數，例如 25000");
-      ok = false;
-    }
-    if (!resort) {
-      showFieldError("formResort", "請填寫雪場");
-      ok = false;
-    }
-    if (board !== "snowboard" && board !== "ski") {
-      showFieldError("formBoard", "請選擇板類");
       ok = false;
     }
     if (headcountRaw) {
@@ -3646,7 +3693,7 @@ function normalizeDigits(s) {
     var n = 0;
     try { n = (await photosForRecord(editingId)).length; } catch (e) {}
     var text = rec
-      ? "確定刪除 " + formatDate(rec.date) + "「" + rec.resort + "」這筆紀錄？刪除後無法復原。"
+      ? "確定刪除 " + formatDate(rec.date) + (rec.resort ? "「" + rec.resort + "」" : "") + "這筆紀錄？刪除後無法復原。"
       : "確定刪除這筆紀錄？刪除後無法復原。";
     if (n) text += "這筆紀錄的 " + n + " 張照片也會一起刪除。";
     $("confirmTitle").textContent = "刪除紀錄";
@@ -3924,7 +3971,7 @@ function normalizeDigits(s) {
     }
     var lines = [header.join(",")];
     sortRecords(list).slice().reverse().forEach(function (r) {
-      lines.push([r.date, periodLabel(r.period), r.price, r.resort, boardLabel(r.board), r.guestName || "", r.headcount || "", r.level || "", r.orderNo ? ("#" + r.orderNo) : "", r.drove ? "有開車" : "沒開車", r.note].map(cell).join(","));
+      lines.push([r.date, periodLabel(r.period), r.price, r.resort || "", boardLabel(r.board), r.guestName || "", r.headcount || "", r.level || "", r.orderNo ? ("#" + r.orderNo) : "", r.drove ? "有開車" : "沒開車", r.note].map(cell).join(","));
     });
     return "\uFEFF" + lines.join("\r\n");
   }
@@ -4130,15 +4177,18 @@ function normalizeDigits(s) {
       if (rec) openForm(rec);
     });
 
-    $("formPeriod").addEventListener("click", function (e) {
-      var btn = e.target.closest("[data-seg=period]");
-      if (!btn) return;
-      setSeg("period", btn.getAttribute("data-value"));
-    });
-    $("formBoard").addEventListener("click", function (e) {
-      var btn = e.target.closest("[data-seg=board]");
-      if (!btn) return;
-      setSeg("board", btn.getAttribute("data-value"));
+    Object.keys(DD_DEFS).forEach(function (name) {
+      var d = DD_DEFS[name];
+      $(d.btn).addEventListener("click", function (e) {
+        e.stopPropagation();
+        openDD(name, !ddMenuOpen(name));
+      });
+      $(d.menu).addEventListener("click", function (e) {
+        var opt = e.target.closest(".count-opt");
+        if (!opt) return;
+        setSeg(name, opt.getAttribute("data-value"));
+        openDD(name, false);
+      });
     });
 
     $("formResortSelect").addEventListener("change", function () {
@@ -4156,7 +4206,9 @@ function normalizeDigits(s) {
     $("formResortCustom").addEventListener("input", syncResortValue);
     $("formHeadcountBtn").addEventListener("click", function (e) {
       e.stopPropagation();
-      openHeadcountMenu(!headcountMenuOpen());
+      var willOpen = !headcountMenuOpen();
+      openDD("", false);
+      openHeadcountMenu(willOpen);
     });
     $("headcountMenu").addEventListener("click", function (e) {
       var opt = e.target.closest(".count-opt");
@@ -4165,10 +4217,13 @@ function normalizeDigits(s) {
       openHeadcountMenu(false);
     });
     document.addEventListener("click", function (e) {
-      if (!headcountMenuOpen()) return;
+      if (!anyDDOpen()) return;
       if (e.target.closest && e.target.closest(".count-dd-wrap")) return;
-      openHeadcountMenu(false);
+      closeAllDD();
     });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && anyDDOpen()) { closeAllDD(); e.stopPropagation(); }
+    }, true);
     $("formDrive").addEventListener("click", function (e) {
       var btn = e.target.closest("[data-drive]");
       if (!btn) return;
