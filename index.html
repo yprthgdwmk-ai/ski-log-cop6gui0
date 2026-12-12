@@ -2151,6 +2151,123 @@ textarea { min-height: 88px; resize: vertical; }
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.2 1.3L6 6.1l4.8-4.8' stroke='%234db8c7' stroke-width='1.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       }
     }
+
+    /* order-drive: 單號 / 開車 tags on the price row */
+    .card-details .price-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      max-width: 100%;
+      margin-bottom: calc(1em - 4px);
+    }
+    .card-details .price-row .price { margin-bottom: 0; flex: 0 1 auto; }
+    .card-details .price-tags {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    .card-details .price-tags .ptag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 18px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      box-sizing: border-box;
+      font-variant-numeric: tabular-nums;
+      max-width: 9em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-details .price-tags .ptag-order {
+      color: #346a76;
+      background: #e7f2f4;
+      border: 1px solid rgba(52, 106, 118, 0.12);
+    }
+    :root[data-theme="dark"] .card-details .price-tags .ptag-order {
+      color: #9fdbe4;
+      background: rgba(77, 184, 199, 0.14);
+      border-color: rgba(77, 184, 199, 0.28);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .card-details .price-tags .ptag-order {
+        color: #9fdbe4;
+        background: rgba(77, 184, 199, 0.14);
+        border-color: rgba(77, 184, 199, 0.28);
+      }
+    }
+    .card-details .price-tags .ptag-drive {
+      color: #3a2500;
+      background: #f2b63d;
+      border: 1px solid #f2b63d;
+      gap: 3px;
+      padding: 0 7px 0 6px;
+    }
+    .card-details .price-tags .ptag-drive .car { font-size: 11px; line-height: 1; }
+    .card--with-photo .card-details .price-tags .ptag { padding: 0 6px; }
+    .stat-tile .stat-sub .drive-count { color: #9a6400; font-weight: 750; }
+    :root[data-theme="dark"] .stat-tile .stat-sub .drive-count { color: #f2b63d; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .stat-tile .stat-sub .drive-count { color: #f2b63d; }
+    }
+
+    /* order-drive: form row 單號 / 開車 */
+    #formSheet .form-row.orderno-drive { grid-template-columns: 1fr 1.05fr; align-items: end; }
+    #formSheet .orderno-wrap { position: relative; }
+    #formSheet .orderno-wrap .hash {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); font-weight: 800; font-size: 16px; pointer-events: none;
+    }
+    #formSheet .orderno-wrap input { padding-left: 28px; width: 100%; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #formSheet #formDrive button[aria-pressed="true"][data-drive="yes"] {
+      background: #f2b63d; color: #2a1a00; border-color: transparent;
+    }
+
+    /* headcount-dropdown: 人數 single button + popup menu */
+    #formSheet .field.field-count-dd { position: relative; overflow: visible; }
+    #formSheet .count-dd-wrap { position: relative; width: 132px; max-width: 100%; }
+    #formSheet .count-dd {
+      display: flex; align-items: center; gap: 8px;
+      height: 44px; min-height: 44px; width: 100%;
+      border: 1px solid var(--line); background: var(--surface-2);
+      border-radius: 12px; padding: 0 12px; color: var(--text);
+    }
+    #formSheet .count-dd[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    #formSheet .count-dd .k { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--muted); }
+    #formSheet .count-dd .v { flex: 1 1 auto; text-align: left; font-weight: 800; font-size: 15px; }
+    #formSheet .count-dd .v.empty { color: var(--muted); font-weight: 700; }
+    #formSheet .count-dd .chev { width: 12px; height: 8px; color: var(--accent); flex: 0 0 auto; transition: transform 0.15s; }
+    #formSheet .count-dd[aria-expanded="true"] .chev { transform: rotate(180deg); }
+    #formSheet .count-menu {
+      position: absolute; top: calc(100% + 6px); right: 0; width: 132px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 4px; z-index: 30;
+      box-shadow: 0 10px 28px rgba(20, 32, 43, 0.18);
+    }
+    :root[data-theme="dark"] #formSheet .count-menu { background: #1e2a35; border-color: rgba(77, 184, 199, 0.35); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) #formSheet .count-menu { background: #1e2a35; border-color: rgba(77, 184, 199, 0.35); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); }
+    }
+    #formSheet .count-menu[hidden] { display: none !important; }
+    #formSheet .count-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; height: 38px; min-height: 38px; padding: 0 10px 0 12px;
+      border: 0; border-radius: 9px; background: transparent;
+      font-size: 15px; font-weight: 700; color: var(--text); text-align: left;
+    }
+    #formSheet .count-opt[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+    #formSheet .count-opt .tick { width: 16px; height: 16px; visibility: hidden; }
+    #formSheet .count-opt[aria-selected="true"] .tick { visibility: visible; }
+    #formSheet .count-opt.count-clear { color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
@@ -2206,12 +2323,19 @@ textarea { min-height: 88px; resize: vertical; }
           <datalist id="guestList"></datalist>
           <div class="err"></div>
         </div>
-        <div class="field field-stepper">
+        <div class="field field-count-dd">
           <span class="sr-only" id="headcountLabel">人數（選填）</span>
-          <div class="stepper" role="group" aria-labelledby="headcountLabel">
-            <button type="button" class="pm" id="headcountMinus" aria-label="減少人數">−</button>
-            <div class="num" id="headcountValue" aria-live="polite">—</div>
-            <button type="button" class="pm" id="headcountPlus" aria-label="增加人數">+</button>
+          <div class="count-dd-wrap">
+            <button type="button" class="count-dd" id="formHeadcountBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="headcountLabel">
+              <span class="k">人數</span><span class="v empty" id="headcountValue">—</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.2 1.3L6 6.1l4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="count-menu" id="headcountMenu" role="listbox" aria-labelledby="headcountLabel" hidden>
+              <button type="button" class="count-opt" role="option" data-count="1" aria-selected="false"><span>1人</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="count-opt" role="option" data-count="2" aria-selected="false"><span>2人</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="count-opt" role="option" data-count="3" aria-selected="false"><span>3人</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="count-opt" role="option" data-count="4" aria-selected="false"><span>4人</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="count-opt count-clear" role="option" data-count="" aria-selected="false"><span>不填</span></button>
+            </div>
           </div>
           <input type="hidden" id="formHeadcount" value="">
           <div class="err"></div>
@@ -2251,6 +2375,24 @@ textarea { min-height: 88px; resize: vertical; }
           </div>
           <input id="formLevelCustom" type="text" maxlength="20" autocomplete="off" placeholder="請輸入程度" hidden>
           <input type="hidden" id="formLevel" value="">
+          <div class="err"></div>
+        </div>
+      </div>
+      <div class="form-row orderno-drive">
+        <div class="field">
+          <label for="formOrderNo">單號（選填）</label>
+          <div class="orderno-wrap">
+            <span class="hash" aria-hidden="true">#</span>
+            <input id="formOrderNo" type="text" maxlength="16" autocomplete="off" placeholder="例如 16">
+          </div>
+          <div class="err"></div>
+        </div>
+        <div class="field">
+          <label>有沒有開車</label>
+          <div class="seg" id="formDrive" role="group" aria-label="有沒有開車">
+            <button type="button" data-drive="no" aria-pressed="true">沒開車</button>
+            <button type="button" data-drive="yes" aria-pressed="false">有開車</button>
+          </div>
           <div class="err"></div>
         </div>
       </div>
@@ -2508,6 +2650,20 @@ function normalizeDigits(s) {
     return true;
   }
 
+  function normalizeOrderNo(v) {
+    if (v == null) return "";
+    var s = String(v).trim();
+    s = s.replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/^[\s#＃№]+/, "");
+    s = s.replace(/(?:號|号)?\s*(?:客單|客单)?\s*$/, "");
+    s = s.replace(/[\s#＃]/g, "");
+    return s.slice(0, 16);
+  }
+
+  function normalizeDrove(v) {
+    return v === true || v === "true" || v === 1 || v === "1" || v === "yes" || v === "有" || v === "有開車";
+  }
+
   function normalizeRecord(r) {
     return {
       id: r.id || uid(),
@@ -2520,6 +2676,8 @@ function normalizeDigits(s) {
       headcount: parseHeadcount(r.headcount),
       level: r.level ? String(r.level).trim() : "",
       note: r.note ? String(r.note) : "",
+      orderNo: normalizeOrderNo(r.orderNo),
+      drove: normalizeDrove(r.drove),
       createdAt: r.createdAt || Date.now(),
       updatedAt: r.updatedAt || r.createdAt || Date.now()
     };
@@ -2936,13 +3094,14 @@ function normalizeDigits(s) {
   }
 
   function summarize(list) {
-    var full = 0, half = 0, income = 0;
+    var full = 0, half = 0, income = 0, drove = 0;
     var boards = { snowboard: { days: 0, income: 0, count: 0 }, ski: { days: 0, income: 0, count: 0 } };
     var resorts = {};
     list.forEach(function (r) {
       var d = daysOf(r);
       if (r.period === "full") full += 1; else half += 1;
       income += r.price;
+      if (r.drove) drove += 1;
       boards[r.board].days += d;
       boards[r.board].income += r.price;
       boards[r.board].count += 1;
@@ -2951,7 +3110,7 @@ function normalizeDigits(s) {
       resorts[r.resort].income += r.price;
       resorts[r.resort].count += 1;
     });
-    return { days: full + half * 0.5, full: full, half: half, income: income, boards: boards, resorts: resorts };
+    return { days: full + half * 0.5, full: full, half: half, income: income, drove: drove, boards: boards, resorts: resorts };
   }
 
   function usedResorts() {
@@ -3080,7 +3239,7 @@ function normalizeDigits(s) {
         '<div class="stat-tile">' +
           '<div class="label">總天數</div>' +
           '<div class="value">' + formatDays(s.days) + "</div>" +
-          '<div class="stat-sub">全天 ' + s.full + " 次 · 半天 " + s.half + " 次</div>" +
+          '<div class="stat-sub">全天 ' + s.full + " 次 · 半天 " + s.half + " 次<br><span class=\"drive-count\">🚗 開車 " + s.drove + " 次</span></div>" +
         "</div>" +
         '<div class="stat-tile">' +
           '<div class="label">總收入</div>' +
@@ -3090,6 +3249,13 @@ function normalizeDigits(s) {
       "</div>" +
       boardHtml +
       (resortHtml ? '<div class="sum-block"><div class="break-title">雪場</div><div class="sum-chips">' + resortHtml + "</div></div>" : "");
+  }
+
+  function priceTags(r) {
+    var tags = "";
+    if (r.orderNo) tags += '<span class="ptag ptag-order">#' + esc(r.orderNo) + "</span>";
+    if (r.drove) tags += '<span class="ptag ptag-drive"><span class="car" aria-hidden="true">🚗</span>開車</span>';
+    return tags ? '<div class="price-tags">' + tags + "</div>" : "";
   }
 
   function renderList() {
@@ -3141,7 +3307,7 @@ function normalizeDigits(s) {
                     '<span class="badge badge-board badge-' + r.board + '"><span class="chip-label">' + boardLabel(r.board) + "</span></span>" +
                   "</div>" +
                   '<div class="card-details">' +
-                    '<div class="price">' + formatYen(r.price) + "</div>" +
+                    '<div class="price-row"><div class="price">' + formatYen(r.price) + "</div>" + priceTags(r) + "</div>" +
                     mid +
                     note +
                   "</div>" +
@@ -3280,22 +3446,28 @@ function normalizeDigits(s) {
 
   function renderHeadcountStepper(selected) {
     var n = parseHeadcount(selected);
+    if (n && n > 4) n = null;
     $("formHeadcount").value = n ? String(n) : "";
-    $("headcountValue").textContent = n ? (n + "人") : "—";
-    $("headcountMinus").disabled = !n;
-    $("headcountPlus").disabled = !!(n && n >= 4);
+    var v = $("headcountValue");
+    v.textContent = n ? (n + "人") : "—";
+    v.classList.toggle("empty", !n);
+    document.querySelectorAll("#headcountMenu .count-opt").forEach(function (opt) {
+      var c = opt.getAttribute("data-count");
+      opt.setAttribute("aria-selected", (n ? String(n) === c : c === "") ? "true" : "false");
+    });
   }
 
-  function stepHeadcount(delta) {
-    var n = parseHeadcount($("formHeadcount").value);
-    if (delta < 0) {
-      if (!n) return;
-      n = n <= 1 ? null : n - 1;
-    } else {
-      if (!n) n = 1;
-      else if (n < 4) n += 1;
-    }
-    renderHeadcountStepper(n);
+  function openHeadcountMenu(open) {
+    var menu = $("headcountMenu");
+    var btn = $("formHeadcountBtn");
+    if (!menu || !btn) return;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function headcountMenuOpen() {
+    var menu = $("headcountMenu");
+    return !!menu && !menu.hidden;
   }
 
   async function renderFormPhotos() {
@@ -3324,6 +3496,18 @@ function normalizeDigits(s) {
       else if (pendingPreviews.length) count.textContent = "已有 " + list.length + " 張，正在處理 " + pendingPreviews.length + " 張";
       else count.textContent = "已有 " + list.length + " 張照片";
     }
+  }
+
+  function setDrive(yes) {
+    document.querySelectorAll("#formDrive [data-drive]").forEach(function (btn) {
+      var on = (btn.getAttribute("data-drive") === "yes") === !!yes;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function getDrive() {
+    var el = document.querySelector('#formDrive [data-drive="yes"]');
+    return !!el && el.getAttribute("aria-pressed") === "true";
   }
 
   function setSeg(name, value) {
@@ -3365,6 +3549,9 @@ function normalizeDigits(s) {
     $("formHeadcount").value = rec && rec.headcount ? String(rec.headcount) : "";
     $("formLevel").value = rec && rec.level ? rec.level : "";
     $("formNote").value = rec ? rec.note : "";
+    $("formOrderNo").value = rec && rec.orderNo ? rec.orderNo : "";
+    setDrive(rec ? !!rec.drove : false);
+    openHeadcountMenu(false);
     $("formDelete").style.display = rec ? "block" : "none";
     $("photoProgress").textContent = "";
     renderResortSelect(rec ? rec.resort : "");
@@ -3390,6 +3577,8 @@ function normalizeDigits(s) {
     var headcountRaw = $("formHeadcount").value.trim();
     var level = $("formLevel").value.trim();
     var note = $("formNote").value.trim();
+    var orderNo = normalizeOrderNo($("formOrderNo").value);
+    var drove = getDrive();
     var headcount = null;
     var ok = true;
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -3431,12 +3620,14 @@ function normalizeDigits(s) {
       }
       records[idx] = Object.assign({}, records[idx], {
         date: date, period: period, price: price, resort: resort, board: board,
-        guestName: guestName, headcount: headcount, level: level, note: note, updatedAt: now
+        guestName: guestName, headcount: headcount, level: level, note: note,
+        orderNo: orderNo, drove: drove, updatedAt: now
       });
     } else {
       records.push({
         id: formRecordId, date: date, period: period, price: price, resort: resort, board: board,
-        guestName: guestName, headcount: headcount, level: level, note: note, createdAt: now, updatedAt: now
+        guestName: guestName, headcount: headcount, level: level, note: note,
+        orderNo: orderNo, drove: drove, createdAt: now, updatedAt: now
       });
     }
     if (!persist()) return;
@@ -3725,7 +3916,7 @@ function normalizeDigits(s) {
   }
 
   function toCSV(list) {
-    var header = ["日期", "時段", "價錢", "雪場", "板類", "客人名字", "人數", "程度", "備註"];
+    var header = ["日期", "時段", "價錢", "雪場", "板類", "客人名字", "人數", "程度", "單號", "開車", "備註"];
     function cell(v) {
       var s = String(v == null ? "" : v);
       if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
@@ -3733,7 +3924,7 @@ function normalizeDigits(s) {
     }
     var lines = [header.join(",")];
     sortRecords(list).slice().reverse().forEach(function (r) {
-      lines.push([r.date, periodLabel(r.period), r.price, r.resort, boardLabel(r.board), r.guestName || "", r.headcount || "", r.level || "", r.note].map(cell).join(","));
+      lines.push([r.date, periodLabel(r.period), r.price, r.resort, boardLabel(r.board), r.guestName || "", r.headcount || "", r.level || "", r.orderNo ? ("#" + r.orderNo) : "", r.drove ? "有開車" : "沒開車", r.note].map(cell).join(","));
     });
     return "\uFEFF" + lines.join("\r\n");
   }
@@ -3963,8 +4154,29 @@ function normalizeDigits(s) {
       syncResortValue();
     });
     $("formResortCustom").addEventListener("input", syncResortValue);
-    $("headcountMinus").addEventListener("click", function () { stepHeadcount(-1); });
-    $("headcountPlus").addEventListener("click", function () { stepHeadcount(1); });
+    $("formHeadcountBtn").addEventListener("click", function (e) {
+      e.stopPropagation();
+      openHeadcountMenu(!headcountMenuOpen());
+    });
+    $("headcountMenu").addEventListener("click", function (e) {
+      var opt = e.target.closest(".count-opt");
+      if (!opt) return;
+      renderHeadcountStepper(opt.getAttribute("data-count"));
+      openHeadcountMenu(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (!headcountMenuOpen()) return;
+      if (e.target.closest && e.target.closest(".count-dd-wrap")) return;
+      openHeadcountMenu(false);
+    });
+    $("formDrive").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-drive]");
+      if (!btn) return;
+      setDrive(btn.getAttribute("data-drive") === "yes");
+    });
+    $("formOrderNo").addEventListener("blur", function () {
+      this.value = normalizeOrderNo(this.value);
+    });
     $("formLevelSelect").addEventListener("change", function () {
       var custom = $("formLevelCustom");
       if (this.value === "__other__") {
@@ -4031,7 +4243,10 @@ function normalizeDigits(s) {
     }, { passive: true });
     document.addEventListener("keydown", function (e) {
       if (!viewerOpen) return;
-      if (e.key === "Escape") closeViewer();
+      if (e.key === "Escape") {
+        if (headcountMenuOpen()) { openHeadcountMenu(false); return; }
+        closeViewer();
+      }
       if (e.key === "ArrowLeft") viewerStep(-1);
       if (e.key === "ArrowRight") viewerStep(1);
     });
