@@ -2275,6 +2275,9 @@ textarea { min-height: 88px; resize: vertical; }
     #formSheet .pill-dd-wrap .count-dd .v { min-width: 0; }
     #formSheet .pill-menu { left: 0; right: 0; width: auto; }
     .date-strip.no-tags { justify-content: center; gap: 2px; }
+    /* half-split: 上半天 / 下半天 three-char labels fit the narrow date strip */
+    .date-strip .badge-period.badge-half .chip-label { letter-spacing: -0.06em; }
+    @media (max-width: 359px) { .date-strip .badge-period.badge-half .chip-label { font-size: 13px; } }
 </style>
 </head>
 <body>
@@ -2364,7 +2367,8 @@ textarea { min-height: 88px; resize: vertical; }
             </button>
             <div class="count-menu pill-menu" id="periodMenu" role="listbox" aria-labelledby="periodLabel" hidden>
               <button type="button" class="count-opt" role="option" data-dd="period" data-value="full" aria-selected="false"><span>全天</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button type="button" class="count-opt" role="option" data-dd="period" data-value="half" aria-selected="false"><span>半天</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="count-opt" role="option" data-dd="period" data-value="am" aria-selected="false"><span>上半天</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="count-opt" role="option" data-dd="period" data-value="pm" aria-selected="false"><span>下半天</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <button type="button" class="count-opt count-clear" role="option" data-dd="period" data-value="" aria-selected="false"><span>不填</span></button>
             </div>
           </div>
@@ -2612,9 +2616,11 @@ textarea { min-height: 88px; resize: vertical; }
     return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
   }
 
-  function daysOf(rec) { return rec.period === "full" ? 1 : (rec.period === "half" ? 0.5 : 0); }
+  function isHalfPeriod(p) { return p === "half" || p === "am" || p === "pm"; }
 
-  function periodLabel(p) { return p === "full" ? "全天" : (p === "half" ? "半天" : ""); }
+  function daysOf(rec) { return rec.period === "full" ? 1 : (isHalfPeriod(rec.period) ? 0.5 : 0); }
+
+  function periodLabel(p) { return p === "full" ? "全天" : (p === "half" ? "半天" : (p === "am" ? "上半天" : (p === "pm" ? "下半天" : ""))); }
 
   function boardLabel(b) { return b === "snowboard" ? "單板" : (b === "ski" ? "雙板" : ""); }
 
@@ -2686,7 +2692,7 @@ function normalizeDigits(s) {
     return {
       id: r.id || uid(),
       date: r.date,
-      period: (r.period === "full" || r.period === "half") ? r.period : "",
+      period: (r.period === "full" || isHalfPeriod(r.period)) ? r.period : "",
       price: Math.floor(Number(r.price)),
       resort: r.resort ? String(r.resort).trim() : "",
       board: (r.board === "snowboard" || r.board === "ski") ? r.board : "",
@@ -3117,7 +3123,7 @@ function normalizeDigits(s) {
     var resorts = {};
     list.forEach(function (r) {
       var d = daysOf(r);
-      if (r.period === "full") full += 1; else if (r.period === "half") half += 1;
+      if (r.period === "full") full += 1; else if (isHalfPeriod(r.period)) half += 1;
       income += r.price;
       if (r.drove) drove += 1;
       if (boards[r.board]) {
@@ -3325,7 +3331,7 @@ function normalizeDigits(s) {
                   '<div class="date-strip' + ((r.period || r.board) ? "" : " no-tags") + '" aria-label="' + esc(d.label) + '">' +
                     '<span class="d-day">' + esc(d.day) + "</span>" +
                     '<span class="d-week">（' + esc(d.week) + "）</span>" +
-                    (r.period ? '<span class="badge badge-period badge-' + r.period + '"><span class="chip-label">' + periodLabel(r.period) + "</span></span>" : "") +
+                    (r.period ? '<span class="badge badge-period badge-' + (isHalfPeriod(r.period) ? "half" : r.period) + '"><span class="chip-label">' + periodLabel(r.period) + "</span></span>" : "") +
                     (r.board ? '<span class="badge badge-board badge-' + r.board + '"><span class="chip-label">' + boardLabel(r.board) + "</span></span>" : "") +
                   "</div>" +
                   '<div class="card-details">' +
@@ -3533,7 +3539,7 @@ function normalizeDigits(s) {
   }
 
   var DD_DEFS = {
-    period: { btn: "formPeriodBtn", menu: "periodMenu", input: "formPeriod", val: "periodValue", labels: { full: "全天", half: "半天" } },
+    period: { btn: "formPeriodBtn", menu: "periodMenu", input: "formPeriod", val: "periodValue", labels: { full: "全天", am: "上半天", pm: "下半天", half: "半天" } },
     board: { btn: "formBoardBtn", menu: "boardMenu", input: "formBoard", val: "boardValue", labels: { snowboard: "單板", ski: "雙板" } }
   };
 
