@@ -2278,6 +2278,20 @@ textarea { min-height: 88px; resize: vertical; }
     /* half-split: 上半天 / 下半天 three-char labels fit the narrow date strip */
     .date-strip .badge-period.badge-half .chip-label { letter-spacing: -0.06em; }
     @media (max-width: 359px) { .date-strip .badge-period.badge-half .chip-label { font-size: 13px; } }
+
+    /* date-strip-period-color: 日期框依時段上色（半天藍、全天金、沒選時段紅） */
+    .date-strip { border-width: 2px; }
+    .date-strip.ds-half { border-color: #3b6fd4; background: linear-gradient(180deg, #f3f7ff, #dbe6fb); }
+    .date-strip.ds-full { border-color: #c9a227; background: linear-gradient(180deg, #fffbea, #f8edbf); }
+    .date-strip.ds-drive { border-color: #d64545; background: linear-gradient(180deg, #fff5f5, #fbdede); }
+    :root[data-theme="dark"] .date-strip.ds-half { border-color: #6b9bf0; background: linear-gradient(180deg, rgba(70,120,225,0.34), rgba(70,120,225,0.16)); }
+    :root[data-theme="dark"] .date-strip.ds-full { border-color: #d9b94a; background: linear-gradient(180deg, rgba(214,180,62,0.32), rgba(214,180,62,0.14)); }
+    :root[data-theme="dark"] .date-strip.ds-drive { border-color: #f0716f; background: linear-gradient(180deg, rgba(224,82,82,0.34), rgba(224,82,82,0.16)); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .date-strip.ds-half { border-color: #6b9bf0; background: linear-gradient(180deg, rgba(70,120,225,0.34), rgba(70,120,225,0.16)); }
+      :root:not([data-theme="light"]) .date-strip.ds-full { border-color: #d9b94a; background: linear-gradient(180deg, rgba(214,180,62,0.32), rgba(214,180,62,0.14)); }
+      :root:not([data-theme="light"]) .date-strip.ds-drive { border-color: #f0716f; background: linear-gradient(180deg, rgba(224,82,82,0.34), rgba(224,82,82,0.16)); }
+    }
 </style>
 </head>
 <body>
@@ -3328,7 +3342,7 @@ function normalizeDigits(s) {
             '<div class="card-row">' +
               '<button type="button" class="card-main" data-edit="' + esc(r.id) + '" aria-label="編輯 ' + esc(formatDate(r.date)) + (r.resort ? " " + esc(r.resort) : "") + '">' +
                 '<div class="card-info">' +
-                  '<div class="date-strip' + ((r.period || r.board) ? "" : " no-tags") + '" aria-label="' + esc(d.label) + '">' +
+                  '<div class="date-strip' + ((r.period || r.board) ? "" : " no-tags") + (isHalfPeriod(r.period) ? " ds-half" : (r.period === "full" ? " ds-full" : " ds-drive")) + '" aria-label="' + esc(d.label) + '">' +
                     '<span class="d-day">' + esc(d.day) + "</span>" +
                     '<span class="d-week">（' + esc(d.week) + "）</span>" +
                     (r.period ? '<span class="badge badge-period badge-' + (isHalfPeriod(r.period) ? "half" : r.period) + '"><span class="chip-label">' + periodLabel(r.period) + "</span></span>" : "") +
