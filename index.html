@@ -2301,6 +2301,29 @@ textarea { min-height: 88px; resize: vertical; }
       :root:not([data-theme="light"]) .date-strip.ds-full { border-color: #d9b94a; background: linear-gradient(180deg, rgba(214,180,62,0.32), rgba(214,180,62,0.14)); }
       :root:not([data-theme="light"]) .date-strip.ds-drive { border-color: #f0716f; background: linear-gradient(180deg, rgba(224,82,82,0.34), rgba(224,82,82,0.16)); }
     }
+
+    /* done-e: 已完成（日期早於今天）的單子：日期框轉柔和灰綠＋角落小勾，並加「以下已完成」細分隔線 */
+    .date-strip { position: relative; }
+    .card.done, .card.done .card-info { overflow: visible; }
+    .card.done .date-strip.ds-full,
+    .card.done .date-strip.ds-half,
+    .card.done .date-strip.ds-drive { border-color: #8a9e94; background: linear-gradient(180deg, #f1f5f3, #dde5e1); }
+    :root[data-theme="dark"] .card.done .date-strip.ds-full,
+    :root[data-theme="dark"] .card.done .date-strip.ds-half,
+    :root[data-theme="dark"] .card.done .date-strip.ds-drive { border-color: #7f948a; background: linear-gradient(180deg, rgba(127,148,138,0.30), rgba(127,148,138,0.12)); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .card.done .date-strip.ds-full,
+      :root:not([data-theme="light"]) .card.done .date-strip.ds-half,
+      :root:not([data-theme="light"]) .card.done .date-strip.ds-drive { border-color: #7f948a; background: linear-gradient(180deg, rgba(127,148,138,0.30), rgba(127,148,138,0.12)); }
+    }
+    .card.done .date-strip .board-pill { background: rgba(255,255,255,0.10); }
+    :root[data-theme="light"] .card.done .date-strip .board-pill { background: rgba(255,255,255,0.6); }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .card.done .date-strip .board-pill { background: rgba(255,255,255,0.6); } }
+    .date-strip .date-check { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%; background: #8fae9f; color: #0d141b; font-size: 12px; font-weight: 900; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--bg); z-index: 2; pointer-events: none; }
+    .done-slim { display: flex; align-items: center; gap: 10px; margin: 10px 2px 10px; color: #5f756b; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; }
+    :root[data-theme="dark"] .done-slim { color: #9fb3a8; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .done-slim { color: #9fb3a8; } }
+    .done-slim::before, .done-slim::after { content: ""; flex: 1; height: 1px; background: rgba(127,148,138,0.45); }
 </style>
 </head>
 <body>
@@ -3337,9 +3360,21 @@ function normalizeDigits(s) {
       }
       map[k].items.push(r);
     });
+    var todayStr = todayISO();
+    var anyOpen = list.some(function (r) { return r.date >= todayStr; });
+    var dividerPlaced = false;
+    var doneDivider = '<div class="done-slim" role="separator"><span>以下已完成</span></div>';
     el.innerHTML = groups.map(function (g) {
       var sum = summarize(g.items);
-      var cards = g.items.map(function (r) {
+      var groupDivider = "";
+      var cards = g.items.map(function (r, idx) {
+        var isDone = r.date < todayStr;
+        var divider = "";
+        if (isDone && anyOpen && !dividerPlaced) {
+          dividerPlaced = true;
+          if (idx === 0) groupDivider = doneDivider;
+          else divider = doneDivider;
+        }
         var note = r.note ? '<div class="note">' + esc(r.note) + "</div>" : "";
         var countHtml = r.headcount ? '<div class="meta-line extra-count">' + esc(headcountLabel(r.headcount)) + "</div>" : "";
         var levelHtml = r.level ? '<div class="meta-line extra-level">' + esc(r.level) + "</div>" : "";
@@ -3351,8 +3386,8 @@ function normalizeDigits(s) {
           levelHtml +
         "</div>";
         var d = dateParts(r.date);
-        return (
-          '<article class="card" data-id="' + esc(r.id) + '">' +
+        return divider + (
+          '<article class="card' + (isDone ? " done" : "") + '" data-id="' + esc(r.id) + '">' +
             '<div class="card-row">' +
               '<button type="button" class="card-main" data-edit="' + esc(r.id) + '" aria-label="編輯 ' + esc(formatDate(r.date)) + (r.resort ? " " + esc(r.resort) : "") + '">' +
                 '<div class="card-info">' +
@@ -3361,6 +3396,7 @@ function normalizeDigits(s) {
                     '<span class="d-week">（' + esc(d.week) + "）</span>" +
                     (r.period ? '<span class="badge badge-period badge-' + (isHalfPeriod(r.period) ? "half" : r.period) + '"><span class="chip-label">' + periodLabel(r.period) + "</span></span>" : "") +
                     (r.board ? '<span class="badge badge-board badge-' + r.board + '" title="' + boardLabel(r.board) + '"><span class="chip-label" role="img" aria-label="' + boardLabel(r.board) + '">' + (BOARD_ICON_B[r.board] || '') + "</span></span>" : "") +
+                    (isDone ? '<span class="date-check" aria-hidden="true">✓</span>' : "") +
                   "</div>" +
                   '<div class="card-details">' +
                     '<div class="price-row"><div class="price">' + formatYen(r.price) + "</div>" + priceTags(r) + "</div>" +
@@ -3374,7 +3410,7 @@ function normalizeDigits(s) {
           "</article>"
         );
       }).join("");
-      return '<div class="group-h"><span>' + esc(monthLabel(g.key)) + "</span><span class=\"meta\">" + formatDays(sum.days) + " 天 · " + formatYen(sum.income) + "</span></div>" + cards;
+      return groupDivider + '<div class="group-h"><span>' + esc(monthLabel(g.key)) + "</span><span class=\"meta\">" + formatDays(sum.days) + " 天 · " + formatYen(sum.income) + "</span></div>" + cards;
     }).join("");
     hydrateThumbs();
   }
