@@ -2324,43 +2324,6 @@ textarea { min-height: 88px; resize: vertical; }
     :root[data-theme="dark"] .done-slim { color: #9fb3a8; }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .done-slim { color: #9fb3a8; } }
     .done-slim::before, .done-slim::after { content: ""; flex: 1; height: 1px; background: rgba(127,148,138,0.45); }
-
-    /* autofill: 同單號自動帶入提示 */
-    #autofillHint {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      width: fit-content;
-      max-width: 100%;
-      margin: -2px 0 12px;
-      padding: 5px 5px 5px 11px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(12, 109, 124, 0.18);
-      color: var(--accent);
-      font-size: 12.5px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-    #autofillHint.show { display: flex; }
-    #autofillHint .af-text { min-width: 0; }
-    #autofillHint .af-clear {
-      flex: 0 0 auto;
-      border: 0;
-      border-radius: 999px;
-      padding: 3px 10px;
-      background: rgba(12, 109, 124, 0.12);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    :root[data-theme="dark"] #autofillHint { border-color: rgba(77, 184, 199, 0.3); }
-    :root[data-theme="dark"] #autofillHint .af-clear { background: rgba(77, 184, 199, 0.2); }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #autofillHint { border-color: rgba(77, 184, 199, 0.3); }
-      :root:not([data-theme="light"]) #autofillHint .af-clear { background: rgba(77, 184, 199, 0.2); }
-    }
 </style>
 </head>
 <body>
@@ -2503,10 +2466,6 @@ textarea { min-height: 88px; resize: vertical; }
           </div>
           <div class="err"></div>
         </div>
-      </div>
-      <div id="autofillHint" role="status" aria-live="polite">
-        <span class="af-text" id="autofillHintText"></span>
-        <button type="button" class="af-clear" id="autofillClear">清除</button>
       </div>
       <div class="field field-full">
         <label for="formNote">備註（選填）</label>
@@ -3700,179 +3659,11 @@ function normalizeDigits(s) {
     field.querySelector(".err").textContent = msg;
   }
 
-
-  /* ===== autofill: 新增紀錄時輸入已存在的單號，自動帶入第一筆同單號資料 ===== */
-  var AF_FIELDS = ["price", "guest", "headcount", "resort", "period", "board", "level", "drive", "note"];
-  var af = { applied: null, sourceId: null, sourceKey: "", manual: {}, timer: null };
-
-  function afKey(v) { return normalizeOrderNo(v).toLowerCase(); }
-
-  function afIsAddMode() { return !editingId && openPanel === "form"; }
-
-  function afReset() {
-    if (af.timer) { clearTimeout(af.timer); af.timer = null; }
-    af.applied = null; af.sourceId = null; af.sourceKey = ""; af.manual = {};
-    afHideHint();
-  }
-
-  function afHideHint() {
-    var h = $("autofillHint");
-    if (h) h.classList.remove("show");
-  }
-
-  function afShortDate(iso) {
-    var p = String(iso).split("-").map(Number);
-    return p[1] + "/" + p[2];
-  }
-
-  function afShowHint(rec) {
-    $("autofillHintText").textContent = "已自動帶入同單號資料（來自 " + afShortDate(rec.date) + "）";
-    $("autofillHint").classList.add("show");
-  }
-
-  function afFindFirst(key) {
-    if (!key) return null;
-    var best = null;
-    records.forEach(function (r) {
-      if (!r.orderNo || afKey(r.orderNo) !== key) return;
-      if (!best) { best = r; return; }
-      if (r.date < best.date) { best = r; return; }
-      if (r.date === best.date && (r.createdAt || 0) < (best.createdAt || 0)) best = r;
-    });
-    return best;
-  }
-
-  function afRead() {
-    syncResortValue();
-    syncLevelValue();
-    return {
-      price: $("formPrice").value,
-      guest: $("formGuest").value,
-      headcount: $("formHeadcount").value,
-      resort: $("formResort").value,
-      period: getSeg("period"),
-      board: getSeg("board"),
-      level: $("formLevel").value,
-      drive: getDrive(),
-      note: $("formNote").value
-    };
-  }
-
-  function afEmpty() {
-    return { price: "", guest: "", headcount: "", resort: "", period: "", board: "", level: "", drive: false, note: "" };
-  }
-
-  function afFromRecord(r) {
-    return {
-      price: r.price == null ? "" : String(r.price),
-      guest: r.guestName || "",
-      headcount: r.headcount ? String(r.headcount) : "",
-      resort: r.resort || "",
-      period: r.period || "",
-      board: r.board || "",
-      level: r.level || "",
-      drive: !!r.drove,
-      note: r.note || ""
-    };
-  }
-
-  function afSame(a, b) { return String(a) === String(b); }
-
-  function afWriteField(f, v) {
-    if (f === "price") $("formPrice").value = v;
-    else if (f === "guest") $("formGuest").value = v;
-    else if (f === "headcount") renderHeadcountStepper(v);
-    else if (f === "resort") renderResortSelect(v);
-    else if (f === "period") setSeg("period", v);
-    else if (f === "board") setSeg("board", v);
-    else if (f === "level") renderLevelSelect(v);
-    else if (f === "drive") setDrive(!!v);
-    else if (f === "note") $("formNote").value = v;
-  }
-
-  /* 把上次自動帶入、而且使用者沒改過的欄位還原成新增時的空白預設 */
-  function afRevert() {
-    if (!af.applied) return;
-    var cur = afRead();
-    var empty = afEmpty();
-    AF_FIELDS.forEach(function (f) {
-      if (af.manual[f]) return;
-      if (!afSame(cur[f], af.applied[f])) return; /* 值已不同，視為手動修改 */
-      afWriteField(f, empty[f]);
-    });
-    af.applied = null; af.sourceId = null; af.sourceKey = "";
-    afHideHint();
-  }
-
-  function afApply(force) {
-    if (!afIsAddMode()) return;
-    var key = afKey($("formOrderNo").value);
-    if (af.sourceKey && key === af.sourceKey && !force) return; /* 同一個單號，不重複覆蓋 */
-    var src = afFindFirst(key);
-    if (!src) { afRevert(); af.sourceKey = key; return; }
-    if (af.applied && af.sourceId === src.id) { af.sourceKey = key; afShowHint(src); return; }
-    var cur = afRead();
-    var empty = afEmpty();
-    var vals = afFromRecord(src);
-    var next = {};
-    AF_FIELDS.forEach(function (f) {
-      var keepManual = af.manual[f] ||
-        (af.applied ? !afSame(cur[f], af.applied[f]) : !afSame(cur[f], empty[f]));
-      if (keepManual) { af.manual[f] = true; next[f] = cur[f]; return; }
-      afWriteField(f, vals[f]);
-      next[f] = vals[f];
-    });
-    af.applied = next; af.sourceId = src.id; af.sourceKey = key;
-    afShowHint(src);
-  }
-
-  function afSchedule() {
-    if (!afIsAddMode()) return;
-    if (af.timer) clearTimeout(af.timer);
-    af.timer = setTimeout(function () { af.timer = null; afApply(false); }, 350);
-  }
-
-  function afMarkManual(f) {
-    if (!afIsAddMode()) return;
-    af.manual[f] = true;
-  }
-
-  function afClearPressed() {
-    if (!afIsAddMode()) return;
-    afRevert();
-    af.sourceKey = afKey($("formOrderNo").value); /* 同一個單號不再自動帶入，改了單號才會再帶入 */
-  }
-
-  function afBind() {
-    var order = $("formOrderNo");
-    order.addEventListener("input", afSchedule);
-    order.addEventListener("change", function () { if (af.timer) { clearTimeout(af.timer); af.timer = null; } afApply(false); });
-    order.addEventListener("blur", function () {
-      if (af.timer) { clearTimeout(af.timer); af.timer = null; }
-      this.value = normalizeOrderNo(this.value);
-      afApply(false);
-    });
-    $("autofillClear").addEventListener("click", afClearPressed);
-    $("formPrice").addEventListener("input", function () { afMarkManual("price"); });
-    $("formGuest").addEventListener("input", function () { afMarkManual("guest"); });
-    $("formNote").addEventListener("input", function () { afMarkManual("note"); });
-    $("formResortSelect").addEventListener("change", function () { afMarkManual("resort"); });
-    $("formResortCustom").addEventListener("input", function () { afMarkManual("resort"); });
-    $("formLevelSelect").addEventListener("change", function () { afMarkManual("level"); });
-    $("formLevelCustom").addEventListener("input", function () { afMarkManual("level"); });
-    $("headcountMenu").addEventListener("click", function (e) { if (e.target.closest(".count-opt")) afMarkManual("headcount"); });
-    $("periodMenu").addEventListener("click", function (e) { if (e.target.closest(".count-opt")) afMarkManual("period"); });
-    $("boardMenu").addEventListener("click", function (e) { if (e.target.closest(".count-opt")) afMarkManual("board"); });
-    $("formDrive").addEventListener("click", function (e) { if (e.target.closest("[data-drive]")) afMarkManual("drive"); });
-  }
-  /* ===== /autofill ===== */
-
   function openForm(rec) {
     if (openPanel) closePanels(true);
     clearFieldErrors();
     formSaved = false;
     formIsNew = !rec;
-    afReset();
     formRecordId = rec ? rec.id : uid();
     editingId = rec ? rec.id : null;
     pendingPreviews = [];
@@ -4508,7 +4299,9 @@ function normalizeDigits(s) {
       if (!btn) return;
       setDrive(btn.getAttribute("data-drive") === "yes");
     });
-    afBind();
+    $("formOrderNo").addEventListener("blur", function () {
+      this.value = normalizeOrderNo(this.value);
+    });
     $("formLevelSelect").addEventListener("change", function () {
       var custom = $("formLevelCustom");
       if (this.value === "__other__") {
