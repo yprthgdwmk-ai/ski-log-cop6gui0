@@ -2325,6 +2325,27 @@ textarea { min-height: 88px; resize: vertical; }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .done-slim { color: #9fb3a8; } }
     .done-slim::before, .done-slim::after { content: ""; flex: 1; height: 1px; background: rgba(127,148,138,0.45); }
 
+    /* 方案 C：月份列「今天」膠囊 */
+    .group-h { align-items: center; }
+    .group-h > span:first-child, .group-h .meta { white-space: nowrap; }
+    .today-pill {
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+      height: 26px; padding: 0 10px; margin: -3px 0; border-radius: 999px;
+      background: rgba(12, 109, 124, 0.10); border: 1.5px solid #0c6d7c; color: #0c6d7c;
+      font-size: 12.5px; font-weight: 800; white-space: nowrap; line-height: 1;
+      box-shadow: 0 0 0 3px rgba(12, 109, 124, 0.06);
+    }
+    .today-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #0c6d7c; box-shadow: 0 0 0 3px rgba(12, 109, 124, 0.18); }
+    :root[data-theme="dark"] .today-pill { background: rgba(77, 184, 199, 0.16); border-color: #4db8c7; color: #9fe0ea; box-shadow: 0 0 0 3px rgba(77, 184, 199, 0.08); }
+    :root[data-theme="dark"] .today-pill .dot { background: #4db8c7; box-shadow: 0 0 0 3px rgba(77, 184, 199, 0.25); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .today-pill { background: rgba(77, 184, 199, 0.16); border-color: #4db8c7; color: #9fe0ea; box-shadow: 0 0 0 3px rgba(77, 184, 199, 0.08); }
+      :root:not([data-theme="light"]) .today-pill .dot { background: #4db8c7; box-shadow: 0 0 0 3px rgba(77, 184, 199, 0.25); }
+    }
+    @media (max-width: 374px) {
+      .today-pill { padding: 0 8px; font-size: 12px; gap: 4px; }
+    }
+
     /* option C: 同單號「套用資料」確認條 */
     #orderApplyBanner {
       display: none;
@@ -2693,6 +2714,22 @@ textarea { min-height: 88px; resize: vertical; }
     var m = String(d.getMonth() + 1).padStart(2, "0");
     var day = String(d.getDate()).padStart(2, "0");
     return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  // 每日單子 18:00（當地時間）結束：今天的單子 18:00 起算已完成
+  var DAY_END_HOUR = 18;
+  function isCompletedRecord(rec) {
+    var today = todayISO();
+    if (rec.date < today) return true;
+    if (rec.date > today) return false;
+    return new Date().getHours() >= DAY_END_HOUR;
+  }
+
+  function todayPillText() {
+    var iso = todayISO();
+    var p = iso.split("-").map(Number);
+    var week = ["日", "一", "二", "三", "四", "五", "六"][new Date(p[0], p[1] - 1, p[2]).getDay()];
+    return "今天 " + iso.slice(5, 7) + "/" + iso.slice(8, 10) + "（" + week + "）";
   }
 
   function esc(s) {
@@ -3456,14 +3493,17 @@ function normalizeDigits(s) {
       map[k].items.push(r);
     });
     var todayStr = todayISO();
-    var anyOpen = list.some(function (r) { return r.date >= todayStr; });
+    var anyOpen = list.some(function (r) { return !isCompletedRecord(r); });
+    var todayMonth = todayStr.slice(0, 7);
+    var pillMonth = groups.some(function (g) { return g.key === todayMonth; }) ? todayMonth : groups[0].key;
+    var todayPill = '<span class="today-pill"><span class="dot" aria-hidden="true"></span><span>' + esc(todayPillText()) + "</span></span>";
     var dividerPlaced = false;
     var doneDivider = '<div class="done-slim" role="separator"><span>以下已完成</span></div>';
     el.innerHTML = groups.map(function (g) {
       var sum = summarize(g.items);
       var groupDivider = "";
       var cards = g.items.map(function (r, idx) {
-        var isDone = r.date < todayStr;
+        var isDone = isCompletedRecord(r);
         var divider = "";
         if (isDone && anyOpen && !dividerPlaced) {
           dividerPlaced = true;
@@ -3505,7 +3545,7 @@ function normalizeDigits(s) {
           "</article>"
         );
       }).join("");
-      return groupDivider + '<div class="group-h"><span>' + esc(monthLabel(g.key)) + "</span><span class=\"meta\">" + formatDays(sum.days) + " 天 · " + formatYen(sum.income) + "</span></div>" + cards;
+      return groupDivider + '<div class="group-h"><span>' + esc(monthLabel(g.key)) + "</span>" + (g.key === pillMonth ? todayPill : "") + '<span class="meta">' + formatDays(sum.days) + " 天 · " + formatYen(sum.income) + "</span></div>" + cards;
     }).join("");
     hydrateThumbs();
   }
@@ -3542,6 +3582,29 @@ function normalizeDigits(s) {
       var more = list.length > 1 ? '<span class="cover-more">+' + (list.length - 1) + "</span>" : "";
       el.innerHTML = '<img alt="" src="' + src + '">' + more;
     });
+  }
+
+  // 跨過 18:00 或午夜時自動更新「今天」與已完成狀態
+  function dayStateKey() {
+    return todayISO() + "|" + (new Date().getHours() >= DAY_END_HOUR ? "after" : "before");
+  }
+  var lastDayState = null;
+  function checkDayState() {
+    var k = dayStateKey();
+    if (lastDayState === null) { lastDayState = k; return; }
+    if (k !== lastDayState) {
+      lastDayState = k;
+      render();
+    }
+  }
+  function startDayStateWatch() {
+    lastDayState = dayStateKey();
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") checkDayState();
+    });
+    window.addEventListener("pageshow", checkDayState);
+    window.addEventListener("focus", checkDayState);
+    setInterval(checkDayState, 60000);
   }
 
   function render() {
@@ -4440,6 +4503,7 @@ function normalizeDigits(s) {
     }
     loadRecords();
     render();
+    startDayStateWatch();
     ensurePhotoStorage().then(function (ok) {
       updatePhotoStorageHint(ok);
       if (!ok) toast("目前無法儲存照片，請用 Safari 開啟");
